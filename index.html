@@ -7,19 +7,17 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
+    <link rel="icon" href="assets/favicon.png?v=1.0.0" type="image/png" sizes="48x48" />
+    <meta name="description" content="在浏览器里为 OpenMicroKbd 设置快捷键、旋钮、摇杆和灯光，直接保存到键盘，断电后仍可使用。" />
     <title>OpenMicro Web · 键盘配置器</title>
-    <link rel="stylesheet" href="style.css?v=0.2.0" />
+    <link rel="stylesheet" href="style.css?v=1.0.0" />
   </head>
   <body>
     <header>
       <div class="shell top">
         <div class="brand">
-          <svg width="35" height="35" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
-            <rect x="1" y="1" width="15" height="15" rx="4" />
-            <circle cx="27.5" cy="8.5" r="7.5" fill="#ec5426" />
-            <rect x="1" y="20" width="15" height="15" rx="4" />
-            <rect x="20" y="20" width="15" height="15" rx="4" /></svg
-          >OpenMicro <span>Web</span>
+          <img src="assets/mark.png?v=1.0.0" width="40" height="40" alt="" />
+          OpenMicro <span>Web</span>
         </div>
         <nav>
           <button id="help" class="flat" data-i="help">使用帮助</button
@@ -96,7 +94,7 @@
         <button id="save" class="primary dark" data-i="save">保存到键盘</button>
       </section>
       <footer>
-        OpenMicro Web <span>v0.2.0</span><span class="spacer"></span
+        OpenMicro Web <span>v1.0.0</span><span class="spacer"></span
         ><span data-i="lock">本地处理 · 无需安装</span>
       </footer>
     </main>
@@ -167,8 +165,8 @@
         本工具不安装软件、不刷固件。截图、粘贴等动作由操作系统响应；启动应用、脚本和多步宏不属于原生模式的板载按键。
       </p>
     </template>
-    <script src="protocol.js?v=0.2.0"></script>
-    <script src="board.js?v=0.2.0"></script>
-    <script src="app.js?v=0.2.0"></script>
+    <script src="protocol.js?v=1.0.0"></script>
+    <script src="board.js?v=1.0.0"></script>
+    <script src="app.js?v=1.0.0"></script>
   </body>
 </html>

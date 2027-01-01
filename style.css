@@ -100,9 +100,10 @@ footer,
   display: flex;
   align-items: center;
 }
-.brand svg {
-  margin-right: 11px;
-  width: 29px;
+.brand img {
+  margin-right: 9px;
+  width: 40px;
+  height: auto;
 }
 .brand span {
   font-weight: 420;
@@ -673,9 +674,9 @@ output {
   .brand {
     font-size: 17px;
   }
-  .brand svg {
-    width: 23px;
-    margin-right: 6px;
+  .brand img {
+    width: 31px;
+    margin-right: 5px;
   }
   nav {
     gap: 0;

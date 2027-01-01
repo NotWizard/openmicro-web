@@ -4,6 +4,12 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8').replaceAll('\r\n', '\n');
 let html = read('index.html').replace(/\?v=[\d.]+(?=")/g, '');
+// Keep the single-file release self-contained, including the app icon.
+for (const asset of ['assets/mark.png', 'assets/favicon.png']) {
+  if (!html.includes(asset)) throw Error('Missing asset reference ' + asset);
+  const encoded = fs.readFileSync(path.join(__dirname, asset)).toString('base64');
+  html = html.replace(asset, 'data:image/png;base64,' + encoded);
+}
 const hashes = [];
 for (const file of ['protocol.js', 'board.js', 'app.js']) {
   const code = read(file);

@@ -1,59 +1,97 @@
-# OpenMicro Web
+<p align="center">
+  <a href="https://notwizard.github.io/openmicro-web/"><img src="assets/icon.png" alt="OpenMicro Web" width="128" height="128"></a>
+</p>
 
-[打开网页版](https://notwizard.github.io/openmicro-web/) · [离线单文件](https://github.com/NotWizard/openmicro-web/releases/tag/v0.2.0) · [反馈问题](https://github.com/NotWizard/openmicro-web/issues)
+<h1 align="center">OpenMicro Web</h1>
 
-用浏览器给 [OpenMicroKbd](https://github.com/conol-ai/openmicrokbd) 配置快捷键。键位保存在键盘上，关闭网页后依然可用。无需安装 App、扩展、驱动或后台服务。
+<p align="center">
+  在浏览器里给 OpenMicroKbd 改键，保存到键盘，关掉网页就能用。
+</p>
 
-A standalone WebHID configurator for OpenMicroKbd in native mode. Use desktop Chrome or Edge. Read the board, edit shortcuts, review the changes and save to onboard flash. No runtime dependencies or cloud account. This independent project is not affiliated with the hardware vendor.
+<p align="center">
+  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="正式版 v1.0.0" src="assets/badges/release.svg"></a>
+  <a href="https://developer.chrome.com/docs/capabilities/hid"><img alt="WebHID" src="assets/badges/browser.svg"></a>
+  <a href="#实机验证"><img alt="实测固件 0.9.0" src="assets/badges/firmware.svg"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="assets/badges/license.svg"></a>
+</p>
 
-![实物视图与键位设置](preview.png)
+<p align="center">
+  <strong><a href="https://notwizard.github.io/openmicro-web/">打开网页版</a></strong>　·　
+  <strong><a href="https://github.com/NotWizard/openmicro-web/releases/latest/download/OpenMicro-Web.html">下载离线版</a></strong>　·　
+  <a href="https://github.com/NotWizard/openmicro-web/issues">反馈问题</a>　·　
+  <a href="README.en.md">English</a>
+</p>
 
-「实物」视图显示图标、透明键帽和灯光示意。「键位」视图显示当前映射。点击旋钮和摇杆可继续选择方向或按压。灯光按草稿预览，实际色彩和亮度取决于硬件。
+[![配置器预览，左侧按实物布局选择键帽，右侧设置快捷键](preview.png)](https://notwizard.github.io/openmicro-web/)
 
-## 第一次使用
+## 第一次改键
 
-1. 退出其他 OpenMicro 配置程序。通过 USB 数据线连接键盘，在桌面版 Chrome 或 Edge 打开[配置页面](https://notwizard.github.io/openmicro-web/)。
-2. 点「连接键盘」，在浏览器的设备列表中选择 OpenMicro。连接时仅读取。预览模式显示示例布局，请以实物读取结果为准。
-3. 先点「导出配置」保留原始备份。选中键帽再点「录制快捷键」，用电脑键盘按下组合键。Esc 取消录制。浏览器或系统拦截的快捷键请手动选取。
-4. 点「保存到键盘」，核对所有变更，确认后保持连接，直到设备确认保存且回读一致。
-5. 关闭网页即可使用。要确认掉电保存效果，请拔插后重新连接并检查键位。官方桌面应用可能自动同步其当前配置，覆盖其他工具写入的键位。
+用 USB 数据线接上键盘，退出其他 OpenMicro 配置程序。打开桌面版 **Chrome 或 Edge**，访问[网页版](https://notwizard.github.io/openmicro-web/)或直接打开下载的 `OpenMicro-Web.html`。无需安装 App、插件或后台服务。
 
-例如，想让按键 01 在 macOS 触发区域截图，选中 01，勾选 Shift 和 Cmd，主键选 4。Windows 下 Cmd 对应 Win 键，复制通常用 Ctrl + C。
+1. **连接**　点「连接键盘」，在浏览器里选择 OpenMicro。连接时仅读取，看到「已与键盘同步」后，先点「导出配置」留一份备份。
+2. **选键**　在「实物」视图点击键帽。切到「键位」视图，可以同时查看 13 个按键的映射。
+3. **设置**　点「录制快捷键」，在电脑键盘上按下组合键。按 Esc 取消。遇到系统占用的快捷键，可以手选修饰键和主键。
+4. **保存**　点「保存到键盘」，核对每项改动，再点「确认保存」。等页面显示「键盘已确认保存，回读一致」后再拔线。
 
-## 支持范围
+**试试一键截图。** 在 Mac 上选中星形键，勾选 Shift 和 Cmd，主键选 4。保存后，即可用星形键触发区域截图。换到 Windows 时，Cmd 对应 Win 键，快捷键的含义由当前系统决定。
 
-- 原生模式 OpenMicro，USB 1209:0001，厂商集合 FF60:0061。版本白名单为 0.9.0、0.10.0、0.10.1。Codex Micro 兼容模式及其他硬件不会进入写入流程。
-- 13 个键位，旋钮顺时针、逆时针和按压，摇杆四向和按压，以及触摸轻点。另两个预留槽位原样保留。按下实物时可观察页面高亮。
-- 单个键码和修饰键、媒体键、禁用、摇杆模式与阈值、灯光亮度及按键灯和底灯配色。摇杆处于鼠标或调色模式时，由固件控制移动与按压。
-- 导入导出本工具的 JSON，兼容官方 0.15.0 原生模式的纯设备输出配置。仅导入当前原生配置，不运行脚本，也不还原桌面程序的自动化、标签或其他配置组。
-- 推荐支持 WebHID 的桌面版 Chromium 浏览器。连接失败时检查浏览器权限、数据线、固件、其他占用接口的程序。Linux 还需确认设备访问权限。
+## 可以配置什么
 
-## 写入和隐私
+| 控件 | 可用设置 |
+| --- | --- |
+| 13 个按键 | 单键、修饰键组合、媒体键或禁用。按下实物按键时，对应位置会高亮 |
+| 旋钮 | 顺时针、逆时针和按压可分别设置，例如调高音量、调低音量和静音 |
+| 摇杆 | 四个方向和按压可分别设键。也可以选择鼠标指针或调色拖动模式，调节速度和阈值 |
+| 触摸区 | 轻点可绑定一个动作。保留固件预留的两个滑动槽位 |
+| 灯光 | 调整亮度，分别设置按键灯和底灯的彩虹效果或固定颜色。预览颜色仅供参考 |
+| 配置文件 | 导入、导出 JSON。在保存确认框中也可以下载写入前的备份 |
 
-页面仅在点击连接后申请设备访问。配置、录制和备份在本地处理。没有分析脚本或第三方运行时依赖。直接访问线上版时，静态资源由 GitHub Pages 提供。也可下载发行版 HTML，离线打开。
+支持 22 个可配置输入，写入时保留全部 24 个槽位。板载快捷键可离开网页独立工作。启动应用、执行脚本和多步宏等桌面动作不在本工具的支持范围内。
 
-保存前再次读取版本、模式、全部键位和设备参数，避免覆盖其他程序的修改。只写有差异的页及设置，回读临时配置完全匹配后才发一次 SAVE，然后再次读取。固件会把整个当前配置持久化，回读验证的是当前运行值。没有固件升级、重置或切换 USB 身份的命令。
+## 实机验证
 
-写入中断时不能保证事务原子性。若临时写入失败且连接仍可靠，工具会尝试恢复初始运行值。若保存应答丢失、回读异常或连接断开，请先导出草稿、拔插重读，再比较原始备份。请勿同时在多个标签页或多个配置程序里编辑。
+**已验证拔插后保留键位。** 在 macOS 27.3.1 的 Chrome 上连接固件 0.9.0 的 OpenMicro，把星形键从 `F13` 改成 `Ctrl + F13` 并保存。拔掉 USB 再接入，网页和独立 USB 读取都确认新键位仍在。恢复 `F13` 后，24 个槽位、灯光与摇杆参数均与测试前一致。
 
-## 测试状态
+| 设备或环境 | 验证情况 |
+| --- | --- |
+| 原生模式，固件 0.9.0 | 通过实机连接、写入、回读、断电重连和恢复测试 |
+| 原生模式，固件 0.10.0、0.10.1 | 已开放连接，尚未实机验证 |
+| 其他固件、Codex Micro 兼容模式 | 不支持写入 |
+| 桌面版 Chrome | 已在 macOS 实测。Edge 和其他系统尚未完成相同的实机测试 |
 
-当前为预发布。已用 0.9.0 实物只读获取协议报文，离线核对解析结果。Chrome 自动化使用模拟 HID 设备，覆盖连接、录制、编辑、导入导出、确认、写入回读和断线。尚未验证浏览器直连实物的写入及重新上电，也未在 0.10.x 实物上验证。
+## 备份、恢复与隐私
 
-## 开发
+- **恢复备份**　连接设备，导入先前导出的 JSON，核对差异后保存。也可导入官方 OpenMicro 0.15.0 的原生模式纯设备输出配置，只读取当前方案。含桌面自动化的配置会被拒绝。
+- **保存失败**　先导出草稿，拔插键盘后重新读取，与备份比较。写入途中断电可能造成部分修改，请勿盲目重试。
+- **键位又变了**　官方桌面应用启动时可能自动把本机方案同步到键盘。请退出其他配置程序，避免多个页面同时编辑。
+- **数据去向**　配置、快捷键录制和备份均在本地处理。网页没有分析脚本。在线版从 GitHub Pages 加载静态资源，离线版内嵌所有代码和图标。
 
-直接打开 index.html，或使用本地静态服务器。Node.js 22+ 可运行测试及构建单文件。
+<details>
+<summary>连接失败或想了解写入流程？</summary>
+
+确认 USB 线支持数据传输，浏览器允许 HID 访问，键盘处于 OpenMicro 原生模式。Linux 用户还需要检查设备访问权限。设备标识为 `1209:0001`，厂商集合为 `FF60:0061`。
+
+保存前，页面再次读取固件、模式和设备配置。如果其他程序改过键盘，本次写入会中止。页面只提交有差异的页和参数，回读临时配置并核对，然后发送一次 `SAVE`，最后再次读取。保存成功提示代表设备已应答且当前值一致。要独立确认断电保存效果，请拔插后重新读取。工具没有刷固件、恢复出厂或切换 USB 身份的命令。
+
+</details>
+
+## 开发与贡献
+
+直接打开 `index.html` 即可开发。运行测试和构建离线文件需要 Node.js 22 或更高版本。
 
 ```sh
 node --test tests/protocol.test.js
 node bundle.cjs
-# 可选，开发者环境需有 Playwright 和桌面 Chrome
+# 可选，需安装 Playwright 和桌面 Chrome。测试只使用模拟设备。
 node tests/browser.cjs
 ```
 
-- protocol.js 负责原生 HID 通信、配置校验和写入流程。
-- board.js 绘制可交互的 SVG 键盘预览。
-- app.js 管理页面、快捷键录制、草稿与确认交互。
-- tests/mock.js 仅用于测试，模拟设备不会打包进页面。
+[通信协议](protocol.js) · [键盘渲染](board.js) · [页面交互](app.js) · [测试用例](tests)
 
-参考 [OpenMicroKbd 固件协议](https://github.com/conol-ai/openmicrokbd/blob/v0.12.1/fw/README.md)、[键位顺序](https://github.com/conol-ai/openmicrokbd/blob/v0.12.1/fw/src/keymap.rs) 和 [桌面配置格式](https://github.com/conol-ai/openmicrokbd/blob/v0.15.0/app/src/config.rs)。网页独立实现，按 [MIT](LICENSE) 许可发布。
+欢迎提交 [Issue](https://github.com/NotWizard/openmicro-web/issues) 或 Pull Request。报告问题时请附上固件、操作系统、浏览器版本和复现步骤，避免上传含私人信息的配置文件。
+
+## 致谢与许可
+
+本项目是面向 [OpenMicroKbd](https://github.com/conol-ai/openmicrokbd) 的独立社区工具，依据公开的[固件协议](https://github.com/conol-ai/openmicrokbd/blob/v0.12.1/fw/README.md)、[键位顺序](https://github.com/conol-ai/openmicrokbd/blob/v0.12.1/fw/src/keymap.rs)和[桌面配置格式](https://github.com/conol-ai/openmicrokbd/blob/v0.15.0/app/src/config.rs)实现。感谢原项目开放硬件与固件。
+
+[MIT License](LICENSE) © NotWizard and contributors
