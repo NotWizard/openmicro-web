@@ -7,16 +7,19 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
-    <link rel="icon" href="assets/favicon.png?v=1.0.0" type="image/png" sizes="48x48" />
-    <meta name="description" content="在浏览器里为 OpenMicroKbd 设置快捷键、旋钮、摇杆和灯光，直接保存到键盘，断电后仍可使用。" />
+    <link rel="icon" href="assets/favicon.png?v=1.1.0" type="image/png" sizes="48x48" />
+    <meta
+      name="description"
+      content="在浏览器里为 OpenMicroKbd 设置快捷键、旋钮、摇杆和灯光，直接保存到键盘，断电后仍可使用。"
+    />
     <title>OpenMicro Web · 键盘配置器</title>
-    <link rel="stylesheet" href="style.css?v=1.0.0" />
+    <link rel="stylesheet" href="style.css?v=1.1.0" />
   </head>
   <body>
     <header>
       <div class="shell top">
         <div class="brand">
-          <img src="assets/mark.png?v=1.0.0" width="40" height="40" alt="" />
+          <img src="assets/mark.png?v=1.1.0" width="40" height="40" alt="" />
           OpenMicro <span>Web</span>
         </div>
         <nav>
@@ -69,12 +72,12 @@
             <button>快捷键</button><button>媒体键</button><button>禁用</button>
           </div>
           <div id="keyboard">
-            <label>修饰键 <small>可多选</small></label>
-            <div class="buttons" id="mods"></div>
+            <label>修饰键 <small>区分左右，可多选</small></label>
+            <div class="buttons" id="mods" role="group" aria-label="修饰键"></div>
             <label for="key">主键</label>
             <select id="key"></select>
             <button id="record" data-i="record">录制快捷键</button>
-            <p class="hint">系统占用的组合键可在上方手动选择。</p>
+            <p class="hint">单独录制修饰键时，松开即完成。也可手动选择「仅修饰键」。</p>
           </div>
           <div id="media" hidden>
             <label for="consumer">媒体与系统控制</label
@@ -94,7 +97,7 @@
         <button id="save" class="primary dark" data-i="save">保存到键盘</button>
       </section>
       <footer>
-        OpenMicro Web <span>v1.0.0</span><span class="spacer"></span
+        OpenMicro Web <span>v1.1.0</span><span class="spacer"></span
         ><span data-i="lock">本地处理 · 无需安装</span>
       </footer>
     </main>
@@ -147,11 +150,12 @@
       </p>
       <ol>
         <li>
-          点击「连接键盘」，在浏览器中选择 OpenMicro。连接只会读取键位，首次修改前建议导出一份备份。
+          首次点击「连接键盘」并选择
+          OpenMicro。下次打开时，若只有一块已授权的键盘，页面会自动读取板载配置。连接不会写入。
         </li>
         <li>
-          点击左侧控件配置按键。录制时请用电脑键盘按组合键，Esc 取消。选用 ⌘ 在 Windows 中对应 Win
-          键。
+          点击左侧控件配置按键。录制时请用电脑键盘按组合键，左右修饰键可单独录制。松开即完成，Esc
+          取消。切换键帽不丢失当前草稿。选用 ⌘ 在 Windows 中对应 Win 键。
         </li>
         <li>
           核对变更，保存时不要拔线。设备确认并回读一致后即可关闭网页。重新插拔、连接并读取，可验证断电后的保存结果。
@@ -165,8 +169,8 @@
         本工具不安装软件、不刷固件。截图、粘贴等动作由操作系统响应；启动应用、脚本和多步宏不属于原生模式的板载按键。
       </p>
     </template>
-    <script src="protocol.js?v=1.0.0"></script>
-    <script src="board.js?v=1.0.0"></script>
-    <script src="app.js?v=1.0.0"></script>
+    <script src="protocol.js?v=1.1.0"></script>
+    <script src="board.js?v=1.1.0"></script>
+    <script src="app.js?v=1.1.0"></script>
   </body>
 </html>

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="正式版 v1.0.0" src="assets/badges/release.svg"></a>
+  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="正式版 v1.1.0" src="assets/badges/release.svg"></a>
   <a href="https://developer.chrome.com/docs/capabilities/hid"><img alt="WebHID" src="assets/badges/browser.svg"></a>
   <a href="#实机验证"><img alt="实测固件 0.9.0" src="assets/badges/firmware.svg"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="assets/badges/license.svg"></a>
@@ -28,12 +28,14 @@
 
 用 USB 数据线接上键盘，退出其他 OpenMicro 配置程序。打开桌面版 **Chrome 或 Edge**，访问[网页版](https://notwizard.github.io/openmicro-web/)或直接打开下载的 `OpenMicro-Web.html`。无需安装 App、插件或后台服务。
 
-1. **连接**　点「连接键盘」，在浏览器里选择 OpenMicro。连接时仅读取，看到「已与键盘同步」后，先点「导出配置」留一份备份。
+1. **连接**　首次点「连接键盘」并选择 OpenMicro。之后用同一浏览器打开同一来源的页面，只有一块已授权的键盘时会自动读取板载配置。未授权或有多块时需手动连接。连接不会写入，请先导出备份。
 2. **选键**　在「实物」视图点击键帽。切到「键位」视图，可以同时查看 13 个按键的映射。
-3. **设置**　点「录制快捷键」，在电脑键盘上按下组合键。按 Esc 取消。遇到系统占用的快捷键，可以手选修饰键和主键。
+3. **设置**　点「录制快捷键」，在电脑键盘上按下组合键。按 Esc 取消。Ctrl、Shift、Alt、Cmd 均区分左右。要单独绑定右 Command，按下并松开右 Command 即可。也可手选「右 Cmd」，主键选「仅修饰键」。
 4. **保存**　点「保存到键盘」，核对每项改动，再点「确认保存」。等页面显示「键盘已确认保存，回读一致」后再拔线。
 
-**试试一键截图。** 在 Mac 上选中星形键，勾选 Shift 和 Cmd，主键选 4。保存后，即可用星形键触发区域截图。换到 Windows 时，Cmd 对应 Win 键，快捷键的含义由当前系统决定。
+切换键帽、旋钮方向或摇杆方向会保留当前页面的草稿。保存后再关闭网页，下一次连接时以键盘实物配置为准。
+
+**试试一键截图。** 在 Mac 上选中星形键，勾选左 Shift 和左 Cmd，主键选 4。保存后，即可用星形键触发区域截图。换到 Windows 时，Cmd 对应 Win 键，快捷键的含义由当前系统决定。
 
 ## 可以配置什么
 
@@ -84,6 +86,7 @@ node --test tests/protocol.test.js
 node bundle.cjs
 # 可选，需安装 Playwright 和桌面 Chrome。测试只使用模拟设备。
 node tests/browser.cjs
+node tests/shortcuts.cjs
 ```
 
 [通信协议](protocol.js) · [键盘渲染](board.js) · [页面交互](app.js) · [测试用例](tests)

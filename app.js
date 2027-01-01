@@ -145,8 +145,13 @@
     [111, '亮度 +'],
     [112, '亮度 −'],
   ]);
-  const modNames = ['⌃', '⇧', '⌥', '⌘', 'R⌃', 'R⇧', 'R⌥', 'R⌘'];
-  const mods = ['Ctrl', 'Shift', 'Alt', 'Cmd', '右 Ctrl', '右 Shift', '右 Alt', '右 Cmd'];
+  // Index in these lists is the modifier bit number in the USB HID report.
+  const modFamilies = ['Control', 'Shift', 'Alt', 'Meta'];
+  const symbols = ['⌃', '⇧', '⌥', '⌘'];
+  const modNames = Array.from({ length: 8 }, (_, i) => (i < 4 ? '左' : '右') + symbols[i % 4]);
+  const mods = modNames.map(
+    (_, i) => (i < 4 ? '左 ' : '右 ') + ['Ctrl', 'Shift', 'Alt', 'Cmd'][i % 4],
+  );
   const parts = ([k, m, c]) => {
     if (!k) return [];
     if (k === 2) return [media.get(c) || 'HID ' + c];
@@ -155,6 +160,11 @@
     return out;
   };
   const text = (s) => parts(s).join('') || '—';
+  const description = (s) =>
+    parts(s)
+      .map((p) => (modNames.includes(p) ? mods[modNames.indexOf(p)] : p))
+      .join(' + ') || '无输出';
+
   const label = (i) =>
     i < 13
       ? '按键 ' + String(i + 1).padStart(2, '0')
@@ -227,7 +237,7 @@
     const changes = [];
     for (let i = 0; i < 22; i++)
       if (!same(base.slots[i], draft.slots[i]))
-        changes.push([label(i), text(base.slots[i]), text(draft.slots[i])]);
+        changes.push([label(i), description(base.slots[i]), description(draft.slots[i])]);
     for (const k of Object.keys(settingNames))
       if (!same(base[k], draft[k]))
         changes.push([settingNames[k], showSetting(k, base[k]), showSetting(k, draft[k])]);
@@ -256,9 +266,14 @@
       d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true }),
     );
   }
+  // The active binding lives in draft. Keep the two alternative tab values
+  // for each slot until the user discards edits or loads a different map.
+  const alternatives = new Map();
+  const lastSubslot = new Map();
   function select(i) {
     stopRecord();
     selected = i;
+    lastSubslot.set(group(i)[0], i);
     render();
   }
   const lightsPreview = BoardView.mount($('board'), layout);
@@ -277,7 +292,7 @@
     b.dataset.row = Math.floor(j / 4);
     if (i < 13) b.append(el('b', String(i + 1).padStart(2, '0')), el('span'));
     else b.append(el('i'));
-    b.onclick = () => select(i);
+    b.onclick = () => select(lastSubslot.get(i) ?? i);
     const part = $('board').querySelector('[data-part="' + i + '"]');
     b.onpointerenter = () => part.classList.add('hovered');
     b.onpointerleave = () => part.classList.remove('hovered', 'down');
@@ -314,6 +329,25 @@
     draft.slots[selected] = slot;
     render();
   }
+  function renderBinding() {
+    const view = $('binding');
+    view.replaceChildren();
+    if (recording) {
+      view.textContent = heldMods
+        ? mods.filter((_, i) => heldMods & (1 << i)).join(' + ') + ' · 松开即可录入'
+        : '请按下快捷键，或单独按下并松开修饰键';
+      return;
+    }
+    const list = parts(draft.slots[selected]);
+    if (!list.length) view.textContent = '无按键输出';
+    list.forEach((part, j) => {
+      if (j) view.append('+');
+      const n = modNames.indexOf(part);
+      const key = el('kbd', n < 0 ? part : mods[n]);
+      if (n >= 0) key.title = modNames[n];
+      view.append(key);
+    });
+  }
   function render() {
     lightsPreview(draft);
     const [k, m, c] = draft.slots[selected];
@@ -337,7 +371,7 @@
         group(i).some((n) => !same(base.slots[n], draft.slots[n])),
       );
       b.title = group(i)
-        .map((n) => label(n) + '  ' + text(draft.slots[n]))
+        .map((n) => label(n) + '  ' + description(draft.slots[n]))
         .join(' / ');
       b.setAttribute('aria-label', b.title);
       if (i < 13) {
@@ -346,7 +380,11 @@
           { Backspace: '⌫', Enter: '↵', Space: '␣', '播放 / 暂停': '⏯', 'Caps Lock': '⇪' }[s] || s;
         const len = key.textContent.length;
         key.className = len > 5 ? 'tiny' : len > 3 ? 'compact' : '';
-        key.style.fontSize = len > 8 ? Math.min(2.6, 24 / len) + 'cqw' : '';
+        const width = Array.from(key.textContent).reduce(
+          (w, ch) => w + (/[左右]/.test(ch) ? 1 : 0.67),
+          0,
+        );
+        key.style.fontSize = width > 5 ? Math.min(2.6, 15 / width) + 'cqw' : '';
       }
     }
     $('position').textContent = label(selected);
@@ -359,17 +397,7 @@
         $('directions').append(item);
       }
     $('joyNote').hidden = selected < 16 || selected > 20 || !draft.mode;
-    const view = $('binding');
-    view.replaceChildren();
-    if (recording) view.textContent = '请按下组合键…';
-    else {
-      const list = parts(draft.slots[selected]);
-      if (!list.length) view.textContent = '无按键输出';
-      list.forEach((part, j) => {
-        if (j) view.append('+');
-        view.append(el('kbd', part));
-      });
-    }
+    renderBinding();
     const tab = k === 1 ? 0 : k === 2 ? 1 : 2;
     Array.from($('types').children).forEach((b, i) => {
       b.classList.toggle('active', tab === i);
@@ -378,14 +406,21 @@
     $('keyboard').hidden = k !== 1;
     $('media').hidden = k !== 2;
     $('disabled').hidden = !!k;
-    $('mods').replaceChildren();
-    for (let i = 0; i < 8; i++) {
-      if (i >= 4 && !(m & (1 << i))) continue;
-      const b = el('button', modNames[i] + ' ' + mods[i]);
-      b.setAttribute('aria-pressed', !!(m & (1 << i)));
-      b.onclick = () => update([1, m ^ (1 << i), c]);
-      $('mods').append(b);
+    if (!$('mods').children.length) {
+      for (let i = 0; i < 8; i++) {
+        const b = el('button', mods[i]);
+        b.setAttribute('aria-label', mods[i]);
+        b.title = mods[i] + '  ' + symbols[i % 4];
+        b.dataset.bit = i;
+        b.onclick = () => {
+          const [, mask, code] = draft.slots[selected];
+          update([1, mask ^ (1 << i), code]);
+        };
+        $('mods').append(b);
+      }
     }
+    for (const b of $('mods').children)
+      b.setAttribute('aria-pressed', !!(m & (1 << Number(b.dataset.bit))));
     if (k === 1) fill($('key'), names, c, true);
     if (k === 2) fill($('consumer'), media, c, false);
     caption($('record'), recording ? '取消录制 · Esc' : '录制快捷键');
@@ -401,88 +436,108 @@
     $('save').title = !link ? '请先连接键盘' : n ? '核对并保存改动' : '暂无改动';
     caption($('save'), n ? '保存到键盘 (' + n + ')' : '保存到键盘');
   }
+  // Only observe key events during an explicit recording. The modifier
+  // booleans on a main-key event do not contain left/right information.
+  let heldMods = 0,
+    chordMods = 0;
   function stopRecord() {
     recording = false;
+    heldMods = chordMods = 0;
+  }
+  function cancelRecord() {
+    if (!recording) return;
+    stopRecord();
+    caption($('record'), '录制快捷键');
+    $('record').classList.remove('on');
+    renderBinding();
   }
   $('record').onclick = () => {
-    recording = !recording;
+    if (recording) return cancelRecord();
+    recording = true;
     render();
   };
-  const modifierCodes = [
-    'ControlLeft',
-    'ShiftLeft',
-    'AltLeft',
-    'MetaLeft',
-    'ControlRight',
-    'ShiftRight',
-    'AltRight',
-    'MetaRight',
-  ];
-  window.addEventListener(
-    'keydown',
-    (e) => {
-      if (!recording) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.repeat) return;
-      if (e.code === 'Escape') {
-        stopRecord();
-        render();
-        return;
-      }
-      const mask = Number(e.ctrlKey) + 2 * e.shiftKey + 4 * e.altKey + 8 * e.metaKey;
-      if (modifierCodes.includes(e.code)) {
-        const beforeRecord = mods.filter((_, i) => mask & (1 << i)).join(' + ');
-        $('binding').textContent = beforeRecord + ' + …';
-        return;
-      }
-      const code = codes.get(e.code);
-      if (!code) {
-        $('binding').textContent = '未识别，请手动选键或按 Esc';
-        return;
-      }
-      update([1, mask, code]);
-    },
-    true,
-  );
+  function modifierBit(e) {
+    const code = (e.code || '').replace(/^OS(Left|Right)$/, 'Meta$1');
+    for (const [i, family] of modFamilies.entries()) {
+      if (code === family + 'Left') return 1 << i;
+      if (code === family + 'Right') return 1 << (i + 4);
+      if (
+        (e.key === family || (family === 'Alt' && e.key === 'AltGraph')) &&
+        [1, 2].includes(e.location)
+      )
+        return 1 << (i + (e.location === 2 ? 4 : 0));
+    }
+    return 0;
+  }
+  function capture(e) {
+    if (!recording) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat) return;
+    if (e.code === 'Escape') return cancelRecord();
+    const bit = modifierBit(e);
+    if (e.type === 'keyup') {
+      if (!bit || !(heldMods & bit)) return;
+      heldMods &= ~bit;
+      if (!heldMods) update([1, chordMods, 0]);
+      else renderBinding();
+      return;
+    }
+    if (bit) {
+      heldMods |= bit;
+      chordMods = heldMods;
+      renderBinding();
+      return;
+    }
+    const key = codes.get(e.code);
+    const flags = Number(e.ctrlKey) + 2 * e.shiftKey + 4 * e.altKey + 8 * e.metaKey;
+    // Don't guess left when the modifier was pressed before recording.
+    const known = (heldMods | (heldMods >> 4)) & 15;
+    if (!key || flags & ~known) {
+      heldMods = chordMods = 0;
+      $('binding').textContent = !key
+        ? '未识别，请手动选键或按 Esc'
+        : '请先松开修饰键，再完整按一次组合键';
+      return;
+    }
+    update([1, heldMods, key]);
+  }
+  window.addEventListener('keydown', capture, true);
+  window.addEventListener('keyup', capture, true);
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (recording && !$('record').contains(e.target)) {
-        stopRecord();
-        caption($('record'), '录制快捷键');
-        $('record').classList.remove('on');
-        $('binding').textContent = text(draft.slots[selected]);
-      }
+      if (!$('record').contains(e.target)) cancelRecord();
     },
     true,
   );
-  window.addEventListener('blur', () => {
-    if (recording) {
-      stopRecord();
-      render();
-    }
-  });
+  window.addEventListener('blur', cancelRecord);
   $('key').onchange = (e) => update([1, draft.slots[selected][1], +e.target.value]);
   $('consumer').onchange = (e) => update([2, 0, +e.target.value]);
-  Array.from($('types').children).forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        if (!b.classList.contains('active'))
-          update(
-            [
-              [1, 0, 104],
-              [2, 0, 205],
-              [0, 0, 0],
-            ][i],
-          );
-      }),
-  );
-  $('revert').onclick = () => update([...base.slots[selected]]);
+  Array.from($('types').children).forEach((button, index) => {
+    button.onclick = () => {
+      const current = draft.slots[selected];
+      const kind = [1, 2, 0][index];
+      if (current[0] === kind) return;
+      const values = alternatives.get(selected) ?? [
+        [0, 0, 0],
+        [1, 0, 104],
+        [2, 0, 205],
+      ];
+      values[current[0]] = [...current];
+      alternatives.set(selected, values);
+      update([...values[kind]]);
+    };
+  });
+  $('revert').onclick = () => {
+    alternatives.delete(selected);
+    update([...base.slots[selected]]);
+  };
   $('reset').onclick = async () => {
     if (
       await modal('撤销全部改动', el('p', '恢复到本次读取的键位和参数，不更改硬件。'), '撤销全部')
     ) {
+      alternatives.clear();
       draft = clone(base);
       fullImport = false;
       notify();
@@ -556,6 +611,7 @@
       )
         return;
       if (gen !== generation) return;
+      alternatives.clear();
       draft = config;
       fullImport = !link;
       notify('已导入到草稿，尚未写入设备。', true);
@@ -593,8 +649,18 @@
       pending ? '连接中断，无法确认结果。请重新插拔键盘并读取。' : '键盘已断开，当前草稿可以导出。',
     );
   });
-  $('connect').onclick = async () => {
+  // Reopen a previously authorized, unambiguous device without a picker.
+  // Automatic paths never prompt, merge a draft, or send a write command.
+  let manuallyDisconnected = false;
+  async function connect(auto = false) {
+    if (
+      busy ||
+      (auto &&
+        (link || manuallyDisconnected || dirty() || fullImport || recording || $('dialog').open))
+    )
+      return;
     if (link) {
+      manuallyDisconnected = true;
       lock('正在断开…');
       await drop();
       unlock();
@@ -604,13 +670,17 @@
       notify('需要桌面版 Chrome 或 Edge。请通过 HTTPS、localhost 或本地文件打开。');
       return;
     }
-    lock('选择 OpenMicro 配置接口…');
+    lock(auto ? '正在读取已授权的键盘…' : '选择 OpenMicro 配置接口…');
     let next;
     try {
       // Reuse only a single matching device already authorized for this origin.
       const granted = navigator.hid.getDevices
         ? (await navigator.hid.getDevices()).filter(Micro.matches)
         : [];
+      if (auto && granted.length !== 1) {
+        if (granted.length > 1) notify('检测到多块已授权的键盘，请点击「连接键盘」选择设备。');
+        return;
+      }
       const devices =
         granted.length === 1
           ? granted
@@ -649,6 +719,8 @@
         }
       }
       if (!device.opened) throw Error('设备已断开');
+      alternatives.clear();
+      manuallyDisconnected = false;
       fullImport = false;
       link = next;
       version = fw;
@@ -662,7 +734,23 @@
     } finally {
       unlock();
     }
-  };
+  }
+  $('connect').onclick = () => connect(false);
+  function autoRead() {
+    if (!navigator.hid?.getDevices) return;
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', autoRead, { once: true });
+      return;
+    }
+    return connect(true);
+  }
+  navigator.hid?.addEventListener('connect', (e) => {
+    if (Micro.matches(e.device)) autoRead();
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) autoRead();
+  });
+
   $('save').onclick = async () => {
     if (!link || busy || !dirty()) return;
     const gen = generation,
@@ -689,6 +777,7 @@
           })
         : await write();
       if (gen !== generation) return;
+      alternatives.clear();
       base = result;
       draft = clone(result);
       notify('键盘已确认保存，回读一致。现在可以关闭网页。', true);
@@ -707,4 +796,5 @@
     }
   });
   render();
+  autoRead();
 })();

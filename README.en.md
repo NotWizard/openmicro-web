@@ -7,7 +7,7 @@
 <p align="center">Remap your OpenMicroKbd in the browser. Save to the board, close the tab and keep using your shortcuts.</p>
 
 <p align="center">
-  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="Release v1.0.0" src="assets/badges/release.svg"></a>
+  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="Release v1.1.0" src="assets/badges/release.svg"></a>
   <a href="https://developer.chrome.com/docs/capabilities/hid"><img alt="WebHID" src="assets/badges/browser.svg"></a>
   <a href="#hardware-test"><img alt="Tested on firmware 0.9.0" src="assets/badges/firmware.svg"></a>
   <a href="LICENSE"><img alt="MIT License" src="assets/badges/license.svg"></a>
@@ -26,9 +26,9 @@
 
 Connect the board with a USB data cable and quit other configurators. Open the [web app](https://notwizard.github.io/openmicro-web/) or the downloaded HTML in desktop Chrome or Edge. The interface is in Simplified Chinese. No app, extension or background service is required.
 
-1. Click **连接键盘** (Connect), then choose OpenMicro. Connecting only reads the device. Use **导出配置** (Export) to keep a backup.
+1. Click **连接键盘** (Connect), then choose OpenMicro. On later visits, a single previously authorized device on the same origin is read automatically. Multiple devices require a manual choice. Connecting never writes. Use **导出配置** (Export) to keep a backup.
 2. Click a key in **实物** (Hardware) or select **键位** (Mappings) to see the current assignments.
-3. Click **录制快捷键** (Record) and press the shortcut on your computer keyboard. Esc cancels. For shortcuts intercepted by the OS, select the modifiers and main key manually.
+3. Click **录制快捷键** (Record) and press the shortcut on your computer keyboard. Ctrl, Shift, Alt and Cmd distinguish left from right. For right Command alone, press and release it, or choose **右 Cmd** with **仅修饰键**. Esc cancels. Edits stay in the tab while you switch controls.
 4. Click **保存到键盘** (Save to keyboard), review the differences and choose **确认保存** (Confirm). Keep the board connected until it acknowledges the save and readback matches.
 
 For example, to take a region screenshot on macOS, select the star key, enable Shift and Cmd, choose 4 and save. Cmd maps to the Windows key on Windows.
@@ -81,6 +81,7 @@ node --test tests/protocol.test.js
 node bundle.cjs
 # Optional browser test with Playwright and desktop Chrome. Uses only a mock device.
 node tests/browser.cjs
+node tests/shortcuts.cjs
 ```
 
 [Protocol](protocol.js) · [Hardware rendering](board.js) · [Interface](app.js) · [Tests](tests)
