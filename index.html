@@ -7,19 +7,19 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
-    <link rel="icon" href="assets/favicon.png?v=1.1.0" type="image/png" sizes="48x48" />
+    <link rel="icon" href="assets/favicon.png?v=1.2.0" type="image/png" sizes="48x48" />
     <meta
       name="description"
       content="在浏览器里为 OpenMicroKbd 设置快捷键、旋钮、摇杆和灯光，直接保存到键盘，断电后仍可使用。"
     />
     <title>OpenMicro Web · 键盘配置器</title>
-    <link rel="stylesheet" href="style.css?v=1.1.0" />
+    <link rel="stylesheet" href="style.css?v=1.2.0" />
   </head>
   <body>
     <header>
       <div class="shell top">
         <div class="brand">
-          <img src="assets/mark.png?v=1.1.0" width="40" height="40" alt="" />
+          <img src="assets/mark.png?v=1.2.0" width="40" height="40" alt="" />
           OpenMicro <span>Web</span>
         </div>
         <nav>
@@ -69,13 +69,14 @@
           <div id="joyNote" hidden>当前摇杆处于鼠标模式，切回按键模式后才会输出下方键位。</div>
           <div id="binding"></div>
           <div id="types" class="tabs">
-            <button>快捷键</button><button>媒体键</button><button>禁用</button>
+            <button>快捷键</button><button>媒体键</button><button id="appTab">打开应用</button
+            ><button>禁用</button>
           </div>
           <div id="keyboard">
             <label>修饰键 <small>区分左右，可多选</small></label>
             <div class="buttons" id="mods" role="group" aria-label="修饰键"></div>
             <label for="key">主键</label>
-            <select id="key"></select>
+            <button id="key" type="button" aria-haspopup="dialog" aria-controls="keyPicker"></button>
             <button id="record" data-i="record">录制快捷键</button>
             <p class="hint">单独录制修饰键时，松开即完成。也可手动选择「仅修饰键」。</p>
           </div>
@@ -83,6 +84,16 @@
             <label for="consumer">媒体与系统控制</label
             ><select id="consumer"></select>
             <p class="hint">媒体键由操作系统处理，实际效果取决于设备和应用。</p>
+          </div>
+          <div id="launcher" hidden>
+            <button id="appChoose" type="button"></button>
+            <div id="appChord"></div>
+            <button id="appDownload" data-i="down">下载 Mac 快速操作</button>
+            <p class="hint">
+              键盘只保存快捷键。每台 Mac 需设置一次，完成后可关闭网页。已在 Raycast
+              绑定同一热键时可跳过下载。
+            </p>
+            <button class="flat" id="appSteps">如何让 Mac 响应这个按键？</button>
           </div>
           <p id="disabled" hidden>保存后，此位置将不再向电脑发送按键。</p>
           <div class="panelEnd"><span data-i="chip">板载输出</span><span id="change"></span></div>
@@ -97,10 +108,78 @@
         <button id="save" class="primary dark" data-i="save">保存到键盘</button>
       </section>
       <footer>
-        OpenMicro Web <span>v1.1.0</span><span class="spacer"></span
+        OpenMicro Web <span>v1.2.0</span><span class="spacer"></span
         ><span data-i="lock">本地处理 · 无需安装</span>
       </footer>
     </main>
+    <dialog id="appPicker" aria-labelledby="appTitle">
+      <div class="pickerBody">
+        <div class="row">
+          <h2 id="appTitle">选择应用</h2>
+          <button class="flat" id="closeApp" data-i="x" aria-label="关闭应用选择器"></button>
+        </div>
+        <input
+          id="appSearch"
+          class="appSearch"
+          placeholder="搜索常用应用，例如 Codex"
+          aria-label="搜索常用应用"
+          autocomplete="off"
+          autofocus
+        />
+        <div id="appResults"></div>
+        <p id="appMissing" hidden>没有匹配的预设，可在下方填写应用路径。</p>
+        <label for="appPath">Mac 应用路径</label>
+        <input
+          id="appPath"
+          class="appSearch"
+          placeholder="/Applications/Example.app"
+          autocomplete="off"
+        />
+        <p class="hint">
+          上方是常用预设。请核对实际路径，或在访达选中应用，按 ⌥⌘C 复制路径后粘贴。Codex 若在 ChatGPT
+          中使用，请选 ChatGPT.app。
+        </p>
+        <label for="appLetter"
+          >启动快捷键 <small>Control + Option + Command + 字母或数字</small></label
+        >
+        <select id="appLetter"></select>
+        <p id="appError" hidden role="alert"></p>
+        <p class="hint">
+          保存到键盘后，还需把同一快捷键绑定到 Mac 快速操作或启动器。网页不会自动修改系统设置。
+        </p>
+        <div class="row dialogEnd">
+          <button id="cancelApp">取消</button
+          ><button id="applyApp" class="primary">应用到草稿</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="keyPicker" aria-labelledby="keyTitle">
+      <div class="pickerBody">
+        <div class="row">
+          <h2 id="keyTitle">选择主键</h2>
+          <button class="flat closePicker" data-i="x" aria-label="关闭主键选择器"></button>
+        </div>
+        <input
+          id="keySearch"
+          role="combobox"
+          aria-label="搜索主键"
+          aria-haspopup="listbox"
+          aria-expanded="true"
+          aria-controls="keyGrid"
+          placeholder="搜索主键，例如 F13、回车、左箭头"
+          autocomplete="off"
+          autofocus
+        />
+        <div id="keyGroups" aria-label="按键分类"></div>
+        <div class="keyResults">
+          <div id="keyGrid" role="listbox" aria-label="主键选项"></div>
+          <p id="keyEmpty" hidden>没有匹配的按键，试试键名或切换分类。</p>
+        </div>
+        <div class="row pickerFoot">
+          <span id="keyCurrent"></span><span>方向键选择 · 回车确定 · Esc 取消</span>
+        </div>
+      </div>
+    </dialog>
     <dialog id="dialog">
       <form method="dialog">
         <div class="row">
@@ -166,11 +245,15 @@
         0.9.0、0.10.0、0.10.1。未连接时可预览和导出；连接时可选择保留改动。导入仅接受本工具备份或官方原生模式的纯设备输出配置。
       </p>
       <p>
-        本工具不安装软件、不刷固件。截图、粘贴等动作由操作系统响应；启动应用、脚本和多步宏不属于原生模式的板载按键。
+        本工具不安装软件、不刷固件。截图、粘贴等动作由操作系统响应；打开应用需要先在 Mac
+        上绑定对应快捷键。键盘不存应用路径，也不执行脚本或多步宏。
       </p>
     </template>
-    <script src="protocol.js?v=1.1.0"></script>
-    <script src="board.js?v=1.1.0"></script>
-    <script src="app.js?v=1.1.0"></script>
+    <script src="protocol.js?v=1.2.0"></script>
+    <script src="board.js?v=1.2.0"></script>
+    <script src="key-picker.js?v=1.2.0"></script>
+    <script src="mac-action.js?v=1.2.0"></script>
+    <script src="launcher.js?v=1.2.0"></script>
+    <script src="app.js?v=1.2.0"></script>
   </body>
 </html>

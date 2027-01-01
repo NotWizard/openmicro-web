@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="正式版 v1.1.0" src="assets/badges/release.svg"></a>
+  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="正式版 v1.2.0" src="assets/badges/release.svg"></a>
   <a href="https://developer.chrome.com/docs/capabilities/hid"><img alt="WebHID" src="assets/badges/browser.svg"></a>
   <a href="#实机验证"><img alt="实测固件 0.9.0" src="assets/badges/firmware.svg"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="assets/badges/license.svg"></a>
@@ -37,6 +37,19 @@
 
 **试试一键截图。** 在 Mac 上选中星形键，勾选左 Shift 和左 Cmd，主键选 4。保存后，即可用星形键触发区域截图。换到 Windows 时，Cmd 对应 Win 键，快捷键的含义由当前系统决定。
 
+## 快速找键
+
+点击「主键」打开搜索面板。输入 `F13`、`回车`、`左箭头` 等即可匹配。用方向键移动，回车确认，Esc 取消。也可以点选常用、字母、数字符号、功能键、导航编辑或小键盘组。
+
+## 用透明键打开或切换 Mac 应用
+
+1. 选择第二排的任意一颗透明键（03–06），点击「打开应用」。选择预设或粘贴访达里的应用路径。预设不是电脑上实际安装的应用列表，请核对路径。
+2. 选一个未占用的启动快捷键，应用到草稿，再保存到键盘。Codex 默认使用 `⌃⌥⌘K`，Antigravity 使用 `⌃⌥⌘A`。Codex 的预设路径为 `/Applications/ChatGPT.app`，独立版可选 `Codex.app`。
+3. 点「下载 Mac 快速操作」，解压并安装其中的 `.workflow`。它只使用系统自带的「启动应用程序」动作。进入「系统设置 → 键盘 → 键盘快捷键 → 服务」，找到对应的 OpenMicro 操作，设置与键盘相同的快捷键。也可在 Raycast 中直接给应用分配相同热键，两种方法选一种。
+4. 关闭网页试用。若个别应用拦截服务快捷键，换一组快捷键并同步修改 Mac 设置，或使用启动器的全局热键。停用时在系统服务设置取消勾选，按需移除 `~/Library/Services` 下对应的工作流。
+
+键盘只保存按键组合，应用关联由 Mac 处理。应用名和路径仅保存在当前浏览器和导出的 JSON 中；在其他电脑上使用需要重新绑定。网页不会自动执行下载的操作或更改系统设置。
+
 ## 可以配置什么
 
 | 控件 | 可用设置 |
@@ -48,7 +61,7 @@
 | 灯光 | 调整亮度，分别设置按键灯和底灯的彩虹效果或固定颜色。预览颜色仅供参考 |
 | 配置文件 | 导入、导出 JSON。在保存确认框中也可以下载写入前的备份 |
 
-支持 22 个可配置输入，写入时保留全部 24 个槽位。板载快捷键可离开网页独立工作。启动应用、执行脚本和多步宏等桌面动作不在本工具的支持范围内。
+支持 22 个可配置输入，写入时保留全部 24 个槽位。板载快捷键可离开网页独立工作。打开应用需在 Mac 上绑定一次系统快捷键。键盘不执行脚本或多步宏。
 
 ## 实机验证
 
@@ -87,6 +100,7 @@ node bundle.cjs
 # 可选，需安装 Playwright 和桌面 Chrome。测试只使用模拟设备。
 node tests/browser.cjs
 node tests/shortcuts.cjs
+node tests/picker-apps.cjs
 ```
 
 [通信协议](protocol.js) · [键盘渲染](board.js) · [页面交互](app.js) · [测试用例](tests)

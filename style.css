@@ -548,7 +548,8 @@ small {
   margin-left: 4px;
   font-size: 12px;
 }
-select {
+select,
+#key {
   width: 100%;
   appearance: none;
   background: white
@@ -832,4 +833,204 @@ output {
   .actions {
     position: static;
   }
+}
+#key {
+  justify-content: flex-start;
+  font-weight: 400;
+}
+#key:hover {
+  background-color: #fafaf8;
+}
+#keyPicker {
+  width: min(570px, 96vw);
+  padding: 0;
+  max-height: 94dvh;
+}
+.pickerBody {
+  padding: 22px;
+}
+.pickerBody h2 {
+  margin: 0;
+  font-size: 20px;
+}
+#keySearch,
+.appSearch {
+  font: inherit;
+  min-height: 42px;
+  width: 100%;
+  background: #fafaf8;
+  border: 1px solid #d3d4ce;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--ink);
+  margin: 15px 0;
+}
+#keyGroups {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#keyGroups button {
+  flex: auto;
+  padding: 0 8px;
+  border: 0;
+  min-height: 32px;
+  font-size: 13px;
+  color: #555957;
+}
+#keyGroups button[aria-pressed='true'] {
+  background: #292b29;
+  color: white;
+}
+#keyGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(250px, 40dvh);
+  overflow: auto;
+  padding: 3px;
+}
+#keyGrid button {
+  padding: 0 3px;
+  font-size: 13px;
+  min-height: 40px;
+  box-shadow: 0 2px #e3e4df;
+}
+#keyGrid button.cursor {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+#keyGrid button[aria-selected='true'] {
+  background: #ffefe9;
+  color: #b03c0e;
+  border-color: #f2ae90;
+}
+.keyResults {
+  min-height: min(150px, 40dvh);
+}
+.pickerFoot {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--gray);
+  flex-wrap: wrap;
+}
+#keyEmpty {
+  color: var(--gray);
+  padding: 20px 0;
+  text-align: center;
+}
+@media (max-width: 550px) {
+  #keyGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pickerBody {
+    padding: 14px;
+  }
+  #keyGrid button {
+    font-size: 12px;
+  }
+}
+#appPicker {
+  width: min(530px, 95vw);
+  padding: 0;
+}
+#appResults {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 150px;
+  overflow: auto;
+  padding: 2px;
+}
+#appResults button {
+  font-size: 13px;
+  min-height: 32px;
+  justify-content: flex-start;
+}
+#appResults button[aria-pressed='true'] {
+  background: #fff2e9;
+  border-color: #ec7949;
+  color: #9e360f;
+}
+#appPath {
+  margin: 5px 0 0;
+  background: white;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+#appError {
+  font-size: 13px;
+  margin: 8px 0;
+  color: #a23210;
+}
+#appChoose {
+  width: 100%;
+  margin: 17px 0 8px;
+  text-align: left;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+#appChoose:after {
+  content: '更换';
+  color: var(--gray);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+#appChord {
+  font: 15px var(--mono);
+  padding: 6px 2px 16px;
+}
+#appDownload {
+  width: 100%;
+}
+#appSteps {
+  font-weight: 600;
+  padding: 0;
+  color: #b53e14;
+}
+#launcher .hint {
+  margin-bottom: 5px;
+}
+#binding {
+  overflow-wrap: anywhere;
+}
+#content .diff {
+  grid-template-columns: minmax(68px, 1fr) minmax(50px, auto) auto minmax(60px, auto);
+  overflow-wrap: anywhere;
+}
+#content p,
+#appMissing {
+  overflow-wrap: anywhere;
+}
+#key {
+  white-space: nowrap;
+}
+
+#board .appCap span {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 3.1cqw !important;
+  line-height: 1.15;
+  max-width: 16cqw;
+  word-break: break-word;
+  white-space: normal;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+}
+#board .appCap span.tiny {
+  font-size: 2.7cqw !important;
+}
+#binding strong {
+  color: var(--ink);
+}
+#appLetter {
+  max-width: 100%;
+}
+#appPicker select {
+  font-family: var(--mono);
+}
+#appResults button {
+  overflow-wrap: anywhere;
 }

@@ -209,7 +209,11 @@
     fullImport = false;
   const layout = [13, 0, 1, 16, 2, 3, 4, 5, 6, 7, 8, 9, 21, 10, 11, 12];
   const group = (i) => (i <= 12 || i === 21 ? [i] : i < 16 ? [13, 14, 15] : [16, 17, 18, 19, 20]);
-  const dirty = () => !same(base, draft);
+  let baseApps = {},
+    draftApps = {};
+  const dirty = () => !same(base, draft) || !same(baseApps, draftApps);
+  const appLabel = (app, slot) => (app ? app.name + ' · ' + Launcher.chord(app) : description(slot));
+  const changed = (i) => !same(base.slots[i], draft.slots[i]) || !same(baseApps[i], draftApps[i]);
   const settingNames = {
     mode: '摇杆模式',
     threshold: '触发阈值',
@@ -236,8 +240,12 @@
   function differences() {
     const changes = [];
     for (let i = 0; i < 22; i++)
-      if (!same(base.slots[i], draft.slots[i]))
-        changes.push([label(i), description(base.slots[i]), description(draft.slots[i])]);
+      if (changed(i))
+        changes.push([
+          label(i),
+          appLabel(baseApps[i], base.slots[i]),
+          appLabel(draftApps[i], draft.slots[i]),
+        ]);
     for (const k of Object.keys(settingNames))
       if (!same(base[k], draft[k]))
         changes.push([settingNames[k], showSetting(k, base[k]), showSetting(k, draft[k])]);
@@ -315,17 +323,18 @@
       $('feedback').textContent = '点击键帽、旋钮或摇杆，编辑对应功能';
     }, 1350);
   }
-  function fill(select, map, value, empty) {
+  function fill(select, map, value) {
     select.replaceChildren();
-    if (empty) select.add(new Option('仅修饰键', 0));
     for (const [code, name] of map) select.add(new Option(name, code));
-    if (!map.has(value) && (!empty || value)) select.add(new Option('HID ' + value, value));
+    if (!map.has(value)) select.add(new Option('HID ' + value, value));
     select.value = value;
   }
-  function update(slot) {
+  function update(slot, app = null) {
     if (busy) return;
     stopRecord();
     notify();
+    if (app) draftApps[selected] = app;
+    else delete draftApps[selected];
     draft.slots[selected] = slot;
     render();
   }
@@ -336,6 +345,10 @@
       view.textContent = heldMods
         ? mods.filter((_, i) => heldMods & (1 << i)).join(' + ') + ' · 松开即可录入'
         : '请按下快捷键，或单独按下并松开修饰键';
+      return;
+    }
+    if (draftApps[selected]) {
+      view.append(el('strong', draftApps[selected].name));
       return;
     }
     const list = parts(draft.slots[selected]);
@@ -363,21 +376,20 @@
     caption($('connect'), link ? '断开连接' : busy ? '连接中…' : '连接键盘');
     for (const [i, b] of buttons) {
       const active = group(i).includes(selected);
-      const s = text(draft.slots[i]);
+      const s = draftApps[i]?.name || text(draft.slots[i]);
+      b.classList.toggle('appCap', !!draftApps[i]);
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active);
-      b.classList.toggle(
-        'changed',
-        group(i).some((n) => !same(base.slots[n], draft.slots[n])),
-      );
+      b.classList.toggle('changed', group(i).some(changed));
       b.title = group(i)
-        .map((n) => label(n) + '  ' + description(draft.slots[n]))
+        .map((n) => label(n) + '  ' + appLabel(draftApps[n], draft.slots[n]))
         .join(' / ');
       b.setAttribute('aria-label', b.title);
       if (i < 13) {
         const key = b.lastChild;
         key.textContent =
           { Backspace: '⌫', Enter: '↵', Space: '␣', '播放 / 暂停': '⏯', 'Caps Lock': '⇪' }[s] || s;
+        if (draftApps[i]) key.textContent = s.length > 12 ? s.slice(0, 10) + '…' : s;
         const len = key.textContent.length;
         key.className = len > 5 ? 'tiny' : len > 3 ? 'compact' : '';
         const width = Array.from(key.textContent).reduce(
@@ -398,12 +410,19 @@
       }
     $('joyNote').hidden = selected < 16 || selected > 20 || !draft.mode;
     renderBinding();
-    const tab = k === 1 ? 0 : k === 2 ? 1 : 2;
+    const app = draftApps[selected];
+    const tab = app ? 2 : k === 1 ? 0 : k === 2 ? 1 : 3;
+    $('launcher').hidden = !app;
+    if (app) {
+      $('appChoose').textContent = app.name;
+      $('appChoose').title = app.path;
+      $('appChord').textContent = Launcher.chord(app);
+    }
     Array.from($('types').children).forEach((b, i) => {
       b.classList.toggle('active', tab === i);
       b.setAttribute('aria-pressed', tab === i);
     });
-    $('keyboard').hidden = k !== 1;
+    $('keyboard').hidden = k !== 1 || !!app;
     $('media').hidden = k !== 2;
     $('disabled').hidden = !!k;
     if (!$('mods').children.length) {
@@ -421,8 +440,8 @@
     }
     for (const b of $('mods').children)
       b.setAttribute('aria-pressed', !!(m & (1 << Number(b.dataset.bit))));
-    if (k === 1) fill($('key'), names, c, true);
-    if (k === 2) fill($('consumer'), media, c, false);
+    if (k === 1) setMainKey(c);
+    if (k === 2) fill($('consumer'), media, c);
     caption($('record'), recording ? '取消录制 · Esc' : '录制快捷键');
     $('record').classList.toggle('on', recording);
     const n = differences().length;
@@ -430,7 +449,7 @@
     $('change').classList.toggle('dirty', !!n);
     for (const ctl of document.querySelectorAll('main button,main select,header button'))
       ctl.disabled = busy;
-    $('revert').disabled = busy || same(base.slots[selected], draft.slots[selected]);
+    $('revert').disabled = busy || !changed(selected);
     $('reset').disabled = busy || !n;
     $('save').disabled = busy || !link || !n;
     $('save').title = !link ? '请先连接键盘' : n ? '核对并保存改动' : '暂无改动';
@@ -512,26 +531,82 @@
     true,
   );
   window.addEventListener('blur', cancelRecord);
-  $('key').onchange = (e) => update([1, draft.slots[selected][1], +e.target.value]);
+  const setMainKey = KeyPicker.attach($('key'), names, (code) =>
+    update([1, draft.slots[selected][1], code]),
+  );
   $('consumer').onchange = (e) => update([2, 0, +e.target.value]);
+  function rememberType() {
+    const current = draft.slots[selected];
+    if (draftApps[selected]) return;
+    const values = alternatives.get(selected) ?? [
+      [0, 0, 0],
+      [1, 0, 104],
+      [2, 0, 205],
+    ];
+    values[current[0]] = [...current];
+    alternatives.set(selected, values);
+  }
+  const chooseApp = Launcher.attach((app) => {
+    rememberType();
+    update(Launcher.slot(app), app);
+  });
+  function showApps() {
+    cancelRecord();
+    chooseApp(selected, draft, label, draftApps[selected]);
+  }
+  $('appChoose').onclick = showApps;
+  $('appDownload').onclick = () => {
+    Launcher.download(draftApps[selected]);
+    appGuide();
+  };
+  function appGuide() {
+    const app = draftApps[selected];
+    const body = el('div');
+    body.append(el('p', app.name + ' · ' + Launcher.chord(app)), el('p', app.path));
+    const steps = el('ol');
+    for (const step of [
+      '在网页中将改动保存到键盘。键盘会发出上方组合键。',
+      '下载并解压 ZIP，双击 .workflow 安装快速操作。它只包含系统的「启动应用程序」动作。也可将 .workflow 放入 ~/Library/Services。',
+      '在「系统设置 → 键盘 → 键盘快捷键 → 服务」找到 OpenMicro ' +
+        app.letter +
+        '，启用并添加快捷键。此时直接按对应的实体键，或同时按 Control + Option + Command + ' +
+        app.letter +
+        '。',
+      '退出网页后试按。若快捷键有冲突，换一个字母并重新绑定。删除映射时也请在系统中停用旧服务。',
+    ])
+      steps.append(el('li', step));
+    body.append(
+      steps,
+      el('p', '也可在 Raycast 的扩展设置中直接给应用指定同一快捷键。请选择一种方法。'),
+    );
+    modal('设置 Mac 应用快捷键', body, '知道了', '');
+  }
+  $('appSteps').onclick = appGuide;
   Array.from($('types').children).forEach((button, index) => {
     button.onclick = () => {
-      const current = draft.slots[selected];
-      const kind = [1, 2, 0][index];
-      if (current[0] === kind) return;
-      const values = alternatives.get(selected) ?? [
-        [0, 0, 0],
-        [1, 0, 104],
-        [2, 0, 205],
-      ];
-      values[current[0]] = [...current];
-      alternatives.set(selected, values);
-      update([...values[kind]]);
+      if (index === 2) {
+        showApps();
+        return;
+      }
+      const kind = [1, 2, null, 0][index];
+      if (!draftApps[selected] && draft.slots[selected][0] === kind) return;
+      rememberType();
+      const values = alternatives.get(selected);
+      if (draftApps[selected] && kind === 1 && !values) update([...draft.slots[selected]]);
+      else
+        update([
+          ...(values?.[kind] ??
+            [
+              [0, 0, 0],
+              [1, 0, 104],
+              [2, 0, 205],
+            ][kind]),
+        ]);
     };
   });
   $('revert').onclick = () => {
     alternatives.delete(selected);
-    update([...base.slots[selected]]);
+    update([...base.slots[selected]], baseApps[selected]);
   };
   $('reset').onclick = async () => {
     if (
@@ -539,6 +614,7 @@
     ) {
       alternatives.clear();
       draft = clone(base);
+      draftApps = clone(baseApps);
       fullImport = false;
       notify();
       render();
@@ -585,7 +661,12 @@
     render();
   };
   function download(config, suffix) {
-    const body = JSON.stringify({ format: 'openmicro-web/1', config }, null, 2);
+    const apps = config === base ? baseApps : draftApps;
+    const body = JSON.stringify(
+      { format: 'openmicro-web/1', config, ...(Object.keys(apps).length ? { apps } : {}) },
+      null,
+      2,
+    );
     const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
     const a = el('a');
     a.href = url;
@@ -602,7 +683,8 @@
     const gen = generation;
     try {
       if (f.size > 1048576) throw Error('配置文件超过 1 MB');
-      const config = Micro.importMap(JSON.parse(await f.text()));
+      const imported = JSON.parse(await f.text());
+      const config = Micro.importMap(imported);
       if (gen !== generation || busy) return;
       if (!same(config.slots.slice(22), base.slots.slice(22))) throw Error('预留槽位与当前设备不符');
       if (
@@ -613,6 +695,7 @@
       if (gen !== generation) return;
       alternatives.clear();
       draft = config;
+      draftApps = Launcher.parse(imported.apps, config);
       fullImport = !link;
       notify('已导入到草稿，尚未写入设备。', true);
       render();
@@ -638,6 +721,8 @@
     abandoned = true;
     version = '';
     if ($('dialog').open) $('dialog').close('cancel');
+    if ($('keyPicker').open) $('keyPicker').close();
+    if ($('appPicker').open) $('appPicker').close();
     await old?.close();
   }
   navigator.hid?.addEventListener('disconnect', async (e) => {
@@ -656,7 +741,14 @@
     if (
       busy ||
       (auto &&
-        (link || manuallyDisconnected || dirty() || fullImport || recording || $('dialog').open))
+        (link ||
+          manuallyDisconnected ||
+          dirty() ||
+          fullImport ||
+          recording ||
+          $('appPicker').open ||
+          $('keyPicker').open ||
+          $('dialog').open))
     )
       return;
     if (link) {
@@ -695,8 +787,10 @@
       next = new Micro.Link(device, feedback);
       const fw = await next.identify();
       const current = await next.read();
+      const loadedApps = Launcher.load(current);
+      let mergedApps = clone(loadedApps);
       let merged = clone(current);
-      if ((fullImport || dirty()) && !same(draft, current)) {
+      if ((fullImport || dirty()) && (!same(draft, current) || !same(draftApps, loadedApps))) {
         const keep = await modal(
           '连接时保留草稿？',
           el(
@@ -710,10 +804,15 @@
         );
         if (keep && fullImport) {
           merged = clone(draft);
+          mergedApps = clone(draftApps);
           merged.slots.splice(22, 2, ...current.slots.slice(22));
         } else if (keep) {
           for (let i = 0; i < 22; i++)
-            if (!same(base.slots[i], draft.slots[i])) merged.slots[i] = draft.slots[i];
+            if (changed(i)) {
+              merged.slots[i] = draft.slots[i];
+              if (draftApps[i]) mergedApps[i] = draftApps[i];
+              else delete mergedApps[i];
+            }
           for (const k of Object.keys(settingNames))
             if (!same(base[k], draft[k])) merged[k] = draft[k];
         }
@@ -728,6 +827,8 @@
       abandoned = false;
       base = current;
       draft = merged;
+      baseApps = loadedApps;
+      draftApps = mergedApps;
     } catch (e) {
       await next?.close();
       notify('连接失败。' + e.message + ' 请退出其他配置器后重试。');
@@ -755,7 +856,21 @@
     if (!link || busy || !dirty()) return;
     const gen = generation,
       body = el('div');
-    body.append(el('p', '将以下改动保存到 OpenMicro。写入期间请勿拔线。'));
+    body.append(
+      el(
+        'p',
+        same(base, draft)
+          ? '仅更新此浏览器中的应用标签，键盘输出不变。'
+          : '将以下改动保存到 OpenMicro。写入期间请勿拔线。',
+      ),
+    );
+    if (!same(baseApps, draftApps))
+      body.append(
+        el(
+          'p',
+          '键盘只保存快捷键。应用名称和路径保存在本浏览器。请另行设置 Mac 快速操作，移除应用时停用旧服务。',
+        ),
+      );
     for (const [name, a, b] of differences()) {
       const row = el('div');
       row.className = 'diff';
@@ -777,10 +892,21 @@
           })
         : await write();
       if (gen !== generation) return;
+      const hardwareChanged = !same(base, draft);
+      const labelsChanged = !same(baseApps, draftApps);
+      const stored = !labelsChanged || Launcher.save(draftApps);
       alternatives.clear();
       base = result;
       draft = clone(result);
-      notify('键盘已确认保存，回读一致。现在可以关闭网页。', true);
+      baseApps = clone(draftApps);
+      if (!stored) notify('浏览器无法保留应用标签。请导出配置备份，重新打开后可能只显示快捷键。');
+      else if (labelsChanged)
+        notify(
+          (hardwareChanged ? '键盘已保存并回读一致。' : '键盘输出未变。') +
+            '应用标签已保存。请确认 Mac 已绑定对应快捷键。',
+          true,
+        );
+      else notify('键盘已确认保存，回读一致。现在可以关闭网页。', true);
     } catch (e) {
       if (gen !== generation) return;
       await drop();

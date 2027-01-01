@@ -7,7 +7,7 @@
 <p align="center">Remap your OpenMicroKbd in the browser. Save to the board, close the tab and keep using your shortcuts.</p>
 
 <p align="center">
-  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="Release v1.1.0" src="assets/badges/release.svg"></a>
+  <a href="https://github.com/NotWizard/openmicro-web/releases/latest"><img alt="Release v1.2.0" src="assets/badges/release.svg"></a>
   <a href="https://developer.chrome.com/docs/capabilities/hid"><img alt="WebHID" src="assets/badges/browser.svg"></a>
   <a href="#hardware-test"><img alt="Tested on firmware 0.9.0" src="assets/badges/firmware.svg"></a>
   <a href="LICENSE"><img alt="MIT License" src="assets/badges/license.svg"></a>
@@ -33,6 +33,18 @@ Connect the board with a USB data cable and quit other configurators. Open the [
 
 For example, to take a region screenshot on macOS, select the star key, enable Shift and Cmd, choose 4 and save. Cmd maps to the Windows key on Windows.
 
+## Find a key
+
+Click **主键** (Main key) to search for a key by name, browse six groups, or use the arrows and Enter. Esc cancels.
+
+## Launch or focus an app on macOS
+
+Choose a translucent key (03–06), click **打开应用** (Open app) and pick a preset or paste a Finder path. Verify the actual path. The Codex preset targets ChatGPT.app, with a separate Codex.app option. Apply the draft and save to the board.
+
+Download the Mac Quick Action, unzip and install the workflow, then assign its matching shortcut under System Settings → Keyboard → Keyboard Shortcuts → Services. It uses only the built-in Launch Application action. Alternatively, assign the same hotkey in Raycast. If an app intercepts the shortcut, change it on both sides. Disable obsolete shortcuts in Services and remove their workflows from `~/Library/Services` as needed.
+
+The board stores only a key combination. The Mac handles activation even with the page closed. Labels and paths stay in browser storage and exported JSON. Each Mac needs its own setup.
+
 ## Controls
 
 | Input | Options |
@@ -44,7 +56,7 @@ For example, to take a region screenshot on macOS, select the star key, enable S
 | Lights | Brightness, rainbow or solid colors for key lights and underglow. Preview colors are approximate. |
 | Backup | JSON import and export, with a second chance to download the original settings before writing |
 
-The board has 22 configurable inputs and 24 stored slots. Desktop automation such as launching apps, scripts and multi-step macros is outside the scope of this tool.
+The board has 22 configurable inputs and 24 stored slots. App launching requires a one-time Mac shortcut binding. The board does not run scripts or multi-step macros.
 
 ## Hardware test
 
@@ -82,6 +94,7 @@ node bundle.cjs
 # Optional browser test with Playwright and desktop Chrome. Uses only a mock device.
 node tests/browser.cjs
 node tests/shortcuts.cjs
+node tests/picker-apps.cjs
 ```
 
 [Protocol](protocol.js) · [Hardware rendering](board.js) · [Interface](app.js) · [Tests](tests)

@@ -11,7 +11,14 @@ for (const asset of ['assets/mark.png', 'assets/favicon.png']) {
   html = html.replace(asset, 'data:image/png;base64,' + encoded);
 }
 const hashes = [];
-for (const file of ['protocol.js', 'board.js', 'app.js']) {
+for (const file of [
+  'protocol.js',
+  'board.js',
+  'key-picker.js',
+  'mac-action.js',
+  'launcher.js',
+  'app.js',
+]) {
   const code = read(file);
   if (code.toLowerCase().includes('</script')) throw Error('Unexpected script terminator');
   const tag = '<script src="' + file + '"></script>';
