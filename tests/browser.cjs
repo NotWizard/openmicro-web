@@ -27,6 +27,16 @@ const assert = require('node:assert/strict');
     await wait('#board .cap.active');
     assert.equal(await page.locator('#board button').count(), 16);
     assert(await page.locator('#save').isDisabled());
+    assert.equal(await page.locator('.model [data-part]').count(), 16);
+    assert.equal(await page.locator('.model .legend:visible').count(), 9);
+    await click('#mapped');
+    assert.equal(await page.locator('#board .cap span:visible').count(), 13);
+    await click('#physical');
+    for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 21]) {
+      await click('[data-slot="' + i + '"]');
+      assert.equal(await page.locator('#board button.active').getAttribute('data-slot'), String(i));
+    }
+    await click('[data-slot="0"]');
     await click('#connect');
     await wait('.online #mode');
     assert.match(await get('#mode'), /0.9.0/);
@@ -84,6 +94,12 @@ const assert = require('node:assert/strict');
     assert.equal(await get('#binding'), 'B');
     await click('#connect');
     await wait('body:not(.online) #mode');
+    await page.evaluate(() => {
+      navigator.hid.getDevices = async () => [pad];
+      navigator.hid.requestDevice = () => {
+        throw Error('Unnecessary chooser');
+      };
+    });
     await click('#mods button:nth-child(3)');
     await click('#connect');
     await click('#ok');

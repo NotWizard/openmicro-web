@@ -261,6 +261,14 @@
     selected = i;
     render();
   }
+  const lightsPreview = BoardView.mount($('board'), layout);
+  function switchView(keys) {
+    $('board').classList.toggle('show-keys', keys);
+    $('physical').setAttribute('aria-pressed', !keys);
+    $('mapped').setAttribute('aria-pressed', keys);
+  }
+  $('physical').onclick = () => switchView(false);
+  $('mapped').onclick = () => switchView(true);
   const buttons = new Map();
   for (const [j, i] of layout.entries()) {
     const b = el('button');
@@ -270,12 +278,20 @@
     if (i < 13) b.append(el('b', String(i + 1).padStart(2, '0')), el('span'));
     else b.append(el('i'));
     b.onclick = () => select(i);
+    const part = $('board').querySelector('[data-part="' + i + '"]');
+    b.onpointerenter = () => part.classList.add('hovered');
+    b.onpointerleave = () => part.classList.remove('hovered', 'down');
+    b.onpointerdown = () => part.classList.add('down');
+    b.onpointerup = b.onpointercancel = () => part.classList.remove('down');
     buttons.set(i, b);
     $('board').append(b);
   }
   let flashTimer;
   function feedback(i) {
     const b = buttons.get(group(i)[0]);
+    const part = $('board').querySelector('[data-part="' + group(i)[0] + '"]');
+    part.classList.add('down');
+    setTimeout(() => part.classList.remove('down'), 170);
     b.classList.add('pressed');
     setTimeout(() => b.classList.remove('pressed'), 170);
     $('feedback').textContent = label(i) + '   ·   ' + text(base.slots[i]);
@@ -299,6 +315,7 @@
     render();
   }
   function render() {
+    lightsPreview(draft);
     const [k, m, c] = draft.slots[selected];
     document.body.classList.toggle('online', !!link);
     $('mode').textContent = link ? '固件 ' + version : abandoned ? '离线草稿' : '预览模式';
@@ -590,7 +607,14 @@
     lock('选择 OpenMicro 配置接口…');
     let next;
     try {
-      const devices = await navigator.hid.requestDevice({ filters: [Micro.filter] });
+      // Reuse only a single matching device already authorized for this origin.
+      const granted = navigator.hid.getDevices
+        ? (await navigator.hid.getDevices()).filter(Micro.matches)
+        : [];
+      const devices =
+        granted.length === 1
+          ? granted
+          : await navigator.hid.requestDevice({ filters: [Micro.filter] });
       if (!devices.length) {
         notify('未选择设备。请检查 USB 数据线、原生模式和浏览器的 HID 访问权限。');
         return;

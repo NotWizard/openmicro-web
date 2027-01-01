@@ -1,12 +1,14 @@
 # OpenMicro Web
 
-[打开网页版](https://notwizard.github.io/openmicro-web/) · [离线单文件](https://github.com/NotWizard/openmicro-web/releases/tag/v0.1.0) · [反馈问题](https://github.com/NotWizard/openmicro-web/issues)
+[打开网页版](https://notwizard.github.io/openmicro-web/) · [离线单文件](https://github.com/NotWizard/openmicro-web/releases/tag/v0.2.0) · [反馈问题](https://github.com/NotWizard/openmicro-web/issues)
 
 用浏览器给 [OpenMicroKbd](https://github.com/conol-ai/openmicrokbd) 配置快捷键。键位保存在键盘上，关闭网页后依然可用。无需安装 App、扩展、驱动或后台服务。
 
 A standalone WebHID configurator for OpenMicroKbd in native mode. Use desktop Chrome or Edge. Read the board, edit shortcuts, review the changes and save to onboard flash. No runtime dependencies or cloud account. This independent project is not affiliated with the hardware vendor.
 
-![默认预览布局](preview.png)
+![实物视图与键位设置](preview.png)
+
+「实物」视图显示图标、透明键帽和灯光示意。「键位」视图显示当前映射。点击旋钮和摇杆可继续选择方向或按压。灯光按草稿预览，实际色彩和亮度取决于硬件。
 
 ## 第一次使用
 
@@ -21,7 +23,7 @@ A standalone WebHID configurator for OpenMicroKbd in native mode. Use desktop Ch
 ## 支持范围
 
 - 原生模式 OpenMicro，USB 1209:0001，厂商集合 FF60:0061。版本白名单为 0.9.0、0.10.0、0.10.1。Codex Micro 兼容模式及其他硬件不会进入写入流程。
-- 13 个键位，旋钮顺时针、逆时针和按压，摇杆四向和按压，以及触摸轻点。另两个预留槽位原样保留。宽键帽下有两个独立开关，按下实物时可观察页面高亮。
+- 13 个键位，旋钮顺时针、逆时针和按压，摇杆四向和按压，以及触摸轻点。另两个预留槽位原样保留。按下实物时可观察页面高亮。
 - 单个键码和修饰键、媒体键、禁用、摇杆模式与阈值、灯光亮度及按键灯和底灯配色。摇杆处于鼠标或调色模式时，由固件控制移动与按压。
 - 导入导出本工具的 JSON，兼容官方 0.15.0 原生模式的纯设备输出配置。仅导入当前原生配置，不运行脚本，也不还原桌面程序的自动化、标签或其他配置组。
 - 推荐支持 WebHID 的桌面版 Chromium 浏览器。连接失败时检查浏览器权限、数据线、固件、其他占用接口的程序。Linux 还需确认设备访问权限。
@@ -36,7 +38,7 @@ A standalone WebHID configurator for OpenMicroKbd in native mode. Use desktop Ch
 
 ## 测试状态
 
-首版为预发布。已用 0.9.0 实物只读获取协议报文，离线核对解析结果。Chrome 自动化使用模拟 HID 设备，覆盖连接、录制、编辑、导入导出、确认、写入回读和断线。尚未验证浏览器直连实物的写入及重新上电，也未在 0.10.x 实物上验证。
+当前为预发布。已用 0.9.0 实物只读获取协议报文，离线核对解析结果。Chrome 自动化使用模拟 HID 设备，覆盖连接、录制、编辑、导入导出、确认、写入回读和断线。尚未验证浏览器直连实物的写入及重新上电，也未在 0.10.x 实物上验证。
 
 ## 开发
 
@@ -50,6 +52,7 @@ node tests/browser.cjs
 ```
 
 - protocol.js 负责原生 HID 通信、配置校验和写入流程。
+- board.js 绘制可交互的 SVG 键盘预览。
 - app.js 管理页面、快捷键录制、草稿与确认交互。
 - tests/mock.js 仅用于测试，模拟设备不会打包进页面。
 

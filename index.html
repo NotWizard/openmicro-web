@@ -8,7 +8,7 @@
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
     <title>OpenMicro Web · 键盘配置器</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=0.2.0" />
   </head>
   <body>
     <header>
@@ -46,11 +46,14 @@
       <div class="workbench">
         <section class="canvas" aria-label="OpenMicro 键盘布局">
           <div class="rail">
-            <span class="tag" id="mode">预览模式</span
-            ><button id="tune" data-i="tune">灯光与摇杆</button>
+            <span class="tag" id="mode">预览模式</span>
+            <div class="viewSwitch" role="group" aria-label="预览方式">
+              <button id="physical" aria-pressed="true">实物</button
+              ><button id="mapped" aria-pressed="false">键位</button>
+            </div>
+            <button id="tune" data-i="tune">灯光与摇杆</button>
           </div>
           <div class="hardware">
-            <div class="cord"></div>
             <div id="board"></div>
           </div>
           <div class="caption" id="feedback">点击键帽、旋钮或摇杆，编辑对应功能</div>
@@ -93,7 +96,7 @@
         <button id="save" class="primary dark" data-i="save">保存到键盘</button>
       </section>
       <footer>
-        OpenMicro Web <span>v0.1.0</span><span class="spacer"></span
+        OpenMicro Web <span>v0.2.0</span><span class="spacer"></span
         ><span data-i="lock">本地处理 · 无需安装</span>
       </footer>
     </main>
@@ -164,7 +167,8 @@
         本工具不安装软件、不刷固件。截图、粘贴等动作由操作系统响应；启动应用、脚本和多步宏不属于原生模式的板载按键。
       </p>
     </template>
-    <script src="protocol.js"></script>
-    <script src="app.js"></script>
+    <script src="protocol.js?v=0.2.0"></script>
+    <script src="board.js?v=0.2.0"></script>
+    <script src="app.js?v=0.2.0"></script>
   </body>
 </html>

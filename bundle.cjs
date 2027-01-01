@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8').replaceAll('\r\n', '\n');
-let html = read('index.html');
+let html = read('index.html').replace(/\?v=[\d.]+(?=")/g, '');
 const hashes = [];
-for (const file of ['protocol.js', 'app.js']) {
+for (const file of ['protocol.js', 'board.js', 'app.js']) {
   const code = read(file);
   if (code.toLowerCase().includes('</script')) throw Error('Unexpected script terminator');
   const tag = '<script src="' + file + '"></script>';
